@@ -12,6 +12,8 @@
 # Both settings land in the gitignored Config/Local.xcconfig (DEVELOPMENT_TEAM and
 # LYRICAR_DEVICE_ENTITLEMENTS); project.yml stays untouched.
 # Afterwards: scripts/install-device.sh builds with the new team and installs.
+# Store archives: scripts/release.sh --archive, then --upload when ready.
+# Store bundle prefix for this app: dev.adatepe (bundle ID dev.adatepe.lyricar).
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/config.sh
@@ -34,6 +36,12 @@ fi
 if [ -z "$TEAM" ]; then
   echo "No paid team found in Xcode yet. Open Xcode, Settings, Accounts, select the Apple ID," >&2
   echo "click Download Manual Profiles (or re-add the account), then run this again." >&2
+  if [ "$DRY" = 1 ]; then
+    echo "Dry run: paid team is not available on this Mac yet. Nothing changed."
+    echo "Would write DEVELOPMENT_TEAM to $LYRICAR_LOCAL after enrollment."
+    [ "$CARPLAY" = 1 ] && echo "Would also set LYRICAR_DEVICE_ENTITLEMENTS to Lyricar/Lyricar.entitlements."
+    exit 0
+  fi
   exit 1
 fi
 # An Individual enrollment usually converts the Personal Team in place: the team ID

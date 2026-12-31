@@ -72,3 +72,14 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Build Release for the Simulator
+        run: |
+          xcodebuild \
+            -project Lyricar.xcodeproj \
+            -scheme Lyricar \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            build

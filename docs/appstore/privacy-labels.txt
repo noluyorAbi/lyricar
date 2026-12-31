@@ -1,0 +1,14 @@
+App Privacy nutrition labels (must match PrivacyInfo.xcprivacy)
+
+Data collection: Data Not Collected
+Tracking: No
+Privacy Policy URL: PLACEHOLDER_PRIVACY_URL (https://lyricar.adatepe.dev/privacy)
+
+Notes for the questionnaire
+- Spotify tokens stay in the Keychain on device. The developer does not receive them.
+- Track name, artist, album, and duration are sent to LRCLIB to fetch lyrics. That is a third-party lookup, not developer collection. If App Store Connect later treats this as Other User Content or Product Interaction collected by a third party, declare it as used for App Functionality, not linked to identity, not used for tracking. Prefer Data Not Collected unless Apple's form requires the LRCLIB lookup.
+- No analytics, advertising, location, contacts, photos, microphone, or camera.
+
+Required-reason APIs in the manifest
+- UserDefaults CA92.1 (app settings)
+- UserDefaults 1C8F.1 (App Group shared with widgets)

@@ -13,18 +13,15 @@ private let syncLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "lyricar
 final class AppModel {
     static let shared = AppModel()
 
-    #if DEBUG
-    /// `-LyricarDemoSong` answers lyrics lookups from the invented demo song, offline.
+    /// Guest demo and `-LyricarDemoSong` answer lyrics lookups from the invented song, offline.
     let engine = LyricsEngine(lyricsSource: DemoSource.playsSong ? DemoSong.client() : LRCLibClient())
-    #else
-    let engine = LyricsEngine()
-    #endif
     @ObservationIgnored let liveActivity: LiveActivityController
     @ObservationIgnored let widgets: WidgetBridge
     @ObservationIgnored let keepAlive = BackgroundKeepAlive()
     @ObservationIgnored private(set) var auth: SpotifyAuth?
 
     private(set) var isConnected = false
+    private(set) var isGuestDemo = false
     private(set) var connectionNote: String?
     var liveActivityOn = false {
         didSet {
@@ -115,11 +112,16 @@ final class AppModel {
     private func updateLiveness() {
         engine.isForeground = phoneActive || carPlayConnected || liveActivityOn
         engine.pollsFast = phoneActive || carPlayConnected
+        #if DEBUG
         if engine.isPlaying || phoneActive { lastActiveAt = Date() }
+        #endif
         // The keep-alive runs whenever the app is in front, so it is already playing when
         // the screen locks: iOS may refuse to start audio from the background. It then
         // stays on while music plays and for 30 minutes after a pause or after leaving
         // the app, so a resume from the lock screen, the car or another device is picked up.
+        // Store and TestFlight builds (Release) never play silent audio: App Review
+        // rejects keep-alives under guideline 2.5.4. Debug personal builds keep it.
+        #if DEBUG
         let recentlyActive = lastActiveAt.map { Date().timeIntervalSince($0) < 30 * 60 } ?? false
         let wantsKeepAlive = isConnected && (liveActivityOn || carPlayConnected || (backgroundSync && recentlyActive))
         wantsKeepAlive ? keepAlive.start() : keepAlive.stop()
@@ -136,6 +138,11 @@ final class AppModel {
             livenessCheck?.cancel()
             livenessCheck = nil
         }
+        #else
+        keepAlive.stop()
+        livenessCheck?.cancel()
+        livenessCheck = nil
+        #endif
     }
 
     @ObservationIgnored private var lifecycleObservers: [NSObjectProtocol] = []
@@ -187,13 +194,16 @@ final class AppModel {
         if !clientID.isEmpty, !clientID.hasPrefix("$(") {
             auth = SpotifyAuth(clientID: clientID)
         }
-        #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if let flag = arguments.firstIndex(of: "-LyricarTheme"), arguments.indices.contains(flag + 1),
            let forced = LyricTheme(rawValue: arguments[flag + 1]) {
             theme = forced
             LyricTheme.current = forced
         }
+        if let flag = arguments.firstIndex(of: "-LyricarDemoStart"), arguments.indices.contains(flag + 1) {
+            UserDefaults.standard.set(arguments[flag + 1], forKey: "LyricarDemoStart")
+        }
+        #if DEBUG
         if arguments.contains("-LyricarStylePicker") { showStylePicker = true }
         LoopbackSelfTest.runIfRequested()
         StyleGallery.runIfRequested()
@@ -207,14 +217,25 @@ final class AppModel {
         if ProcessInfo.processInfo.arguments.contains("-LyricarStickyDemo") {
             UserDefaults.standard.set(true, forKey: "LyricarStickyDemo")
         }
-        if DemoSource.isRequested || UserDefaults.standard.bool(forKey: "LyricarStickyDemo") {
-            engine.connect(DemoSource())
-            isConnected = true
-            connectionNote = DemoSource.playsSong ? "Demo clock, invented demo song" : "Demo clock, real LRCLIB lyrics"
+        #endif
+        if DemoSource.isRequested || DemoSource.isGuestPersisted
+            || UserDefaults.standard.bool(forKey: "LyricarStickyDemo") {
+            #if DEBUG
+            if DemoSource.isRequested && !DemoSource.playsSong && !DemoSource.isGuestPersisted {
+                engine.setLyricsSource(LRCLibClient())
+                engine.connect(DemoSource())
+                isConnected = true
+                isGuestDemo = true
+                connectionNote = "Demo clock, real LRCLIB lyrics"
+            } else {
+                startGuestDemo()
+            }
             if ProcessInfo.processInfo.arguments.contains("-LyricarLiveActivity") { liveActivityOn = true }
+            #else
+            startGuestDemo()
+            #endif
             return
         }
-        #endif
         if let auth, await auth.isSignedIn {
             connect(with: auth, note: nil)
             return
@@ -233,17 +254,35 @@ final class AppModel {
         if let auth = tokens as? SpotifyAuth {
             Task { needsReconnectForControls = !(await auth.canControlPlayback) }
         }
+        DemoSource.persistGuest(false)
+        isGuestDemo = false
+        engine.setLyricsSource(LRCLibClient())
         engine.connect(SpotifyClient(tokens: tokens))
         isConnected = true
         connectionNote = note
         updateLiveness()
     }
 
+    /// Offline invented song so App Review and first launch work without Spotify.
+    func startGuestDemo() {
+        DemoSource.persistGuest(true)
+        isGuestDemo = true
+        engine.setLyricsSource(DemoSong.client())
+        engine.connect(DemoSource())
+        isConnected = true
+        connectionNote = "Guest demo, invented song"
+        needsReconnectForControls = false
+        updateLiveness()
+    }
+
     func signOut() async {
         await auth?.signOut()
+        DemoSource.persistGuest(false)
+        engine.setLyricsSource(LRCLibClient())
         engine.signOut()
         liveActivityOn = false
         isConnected = false
+        isGuestDemo = false
         connectionNote = nil
     }
 }

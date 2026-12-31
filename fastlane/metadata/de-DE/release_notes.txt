@@ -1,0 +1,1 @@
+Erste App-Store-Version. Gäste-Demo mit erfundenem Song, Spotify-Anmeldung, synchrone Texte, Live Activity und Widgets.

@@ -1,0 +1,3 @@
+PLACEHOLDER_PRIVACY_URL
+https://lyricar.adatepe.dev/privacy
+Host landing/privacy.html at that path before submission.

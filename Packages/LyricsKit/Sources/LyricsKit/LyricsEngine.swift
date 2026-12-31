@@ -30,7 +30,7 @@ public final class LyricsEngine {
     public private(set) var status: Status = .idle
 
     @ObservationIgnored private var spotify: NowPlayingSource?
-    @ObservationIgnored private let lyricsSource: LRCLibClient
+    @ObservationIgnored private var lyricsSource: LRCLibClient
     @ObservationIgnored private var clock = PlaybackClock()
     @ObservationIgnored private var cache: [String: LyricsDocument?] = [:]
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -76,6 +76,13 @@ public final class LyricsEngine {
     public init(lyricsSource: LRCLibClient = LRCLibClient(), offsets: UserDefaults = .standard) {
         self.lyricsSource = lyricsSource
         self.offsets = offsets
+    }
+
+    /// Guest demo swaps in an offline client; Spotify sign-in restores the network client.
+    public func setLyricsSource(_ source: LRCLibClient) {
+        lyricsSource = source
+        cache.removeAll()
+        document = nil
     }
 
     // MARK: Playback control

@@ -1,0 +1,26 @@
+Lyricar shows line-synced lyrics for the track playing on the user's Spotify account.
+
+Demo / guest mode (no login required)
+1. Launch Lyricar.
+2. Tap Try the demo.
+3. The invented song "Amber on the Dashboard" by The Lyricar House Band plays offline with original lyrics written for this app.
+4. Switch Karaoke, Focus, and Verse. Open the style menu. Start the Live Activity if you want the Lock Screen banner.
+5. Menu, Leave demo, returns to the connect screen.
+
+Spotify login (optional for review)
+If you want the live path: Connect Spotify with a Spotify account that is added to the app's Spotify dashboard user list. Playback controls need Premium. Redirect URI: http://127.0.0.1:3000/spotify/callback
+
+No demo password is required because guest mode is built in.
+
+Background
+The store build does not use a silent-audio keep-alive. Live Activities update while the app can run; widgets schedule their own lyric timelines.
+
+CarPlay
+The store binary is signed without a CarPlay app entitlement unless Apple has granted one. CarPlay audio guidelines prohibit showing song lyrics on the CarPlay screen. Dashboard widgets and Live Activities can still appear on CarPlay without that entitlement.
+
+Lyrics
+Guest mode uses original lyrics. After Spotify sign-in, lyrics are fetched at runtime from LRCLIB and are not bundled.
+
+Contact
+PLACEHOLDER_SUPPORT_EMAIL
+PLACEHOLDER_REVIEW_PHONE

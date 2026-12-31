@@ -1,14 +1,11 @@
-#if DEBUG
 import Foundation
 import LyricsKit
 
-/// Debug-only stand-in for Spotify, enabled with the `-LyricarDemo` launch argument.
-/// It fakes only the playback clock; lyrics still come from LRCLIB through the real
-/// engine, so every surface renders real data. Used for screenshots when nothing
-/// is playing on the account.
+/// Stand-in for Spotify, used by the guest demo and by `-LyricarDemo`.
+/// It fakes only the playback clock. Guest mode and Release always play `DemoSong`,
+/// an invented song served offline. Debug can also play "Midnight City" with real
+/// LRCLIB lyrics when `-LyricarDemo` is passed without `-LyricarDemoSong`.
 ///
-/// `-LyricarDemoSong` plays `DemoSong` instead, an invented song whose lyrics were
-/// written for this project and are served offline, for media that gets published.
 /// `-LyricarDemoStart <seconds>` sets where the fake track starts.
 final class DemoSource: NowPlayingSource, PlayerControlling, @unchecked Sendable {
     /// Wall-clock moment the fake track was at 0 ms; commands move it like Spotify would.
@@ -23,10 +20,26 @@ final class DemoSource: NowPlayingSource, PlayerControlling, @unchecked Sendable
         durationMs: 241_000
     )
 
+    static let guestDefaultsKey = "LyricarGuestDemo"
+
     static var isRequested: Bool { ProcessInfo.processInfo.arguments.contains("-LyricarDemo") }
-    /// Only together with `-LyricarDemo`: alone it would hand a real Spotify session a lyrics
-    /// client that answers every real track with a definitive miss.
-    static var playsSong: Bool { isRequested && ProcessInfo.processInfo.arguments.contains("-LyricarDemoSong") }
+    static var isGuestPersisted: Bool { UserDefaults.standard.bool(forKey: guestDefaultsKey) }
+    static var isActive: Bool { isRequested || isGuestPersisted }
+
+    /// Invented song, offline. Release guest mode always uses it so published media
+    /// and App Review never depend on third-party lyrics or a Spotify login.
+    static var playsSong: Bool {
+        #if DEBUG
+        if isGuestPersisted { return true }
+        return isRequested && ProcessInfo.processInfo.arguments.contains("-LyricarDemoSong")
+        #else
+        return isActive
+        #endif
+    }
+
+    static func persistGuest(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: guestDefaultsKey)
+    }
 
     func currentlyPlaying() async throws -> NowPlaying? {
         let now = Date()
@@ -54,4 +67,3 @@ final class DemoSource: NowPlayingSource, PlayerControlling, @unchecked Sendable
         }
     }
 }
-#endif

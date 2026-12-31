@@ -1,0 +1,24 @@
+Lyricar zeigt zeilensynchrone Songtexte zu dem Titel, der gerade auf deinem Spotify-Konto läuft.
+
+Spotify zeigt Songtexte nur in der eigenen App. Lyricar folgt der Wiedergabe über die Spotify Web API, sucht zeitgesteuerte Texte und legt die aktuelle Zeile auf das iPhone, den Sperrbildschirm, die Dynamic Island, Home-Screen-Widgets und Live Activities.
+
+Das kannst du tun
+- Songtexte in Karaoke, Fokus oder Strophe lesen
+- Aus vierzehn Stilen wählen
+- Zu einer Zeile springen oder das Timing korrigieren
+- Die Wiedergabe steuern, wenn Spotify Premium das erlaubt
+- Eine Live Activity auf dem Sperrbildschirm halten, solange die App aktiv ist
+
+Demo testen
+Tippe auf der ersten Ansicht auf Demo testen. Es läuft ein erfundener Song mit eigenen Texten, offline, ohne Spotify-Anmeldung.
+
+Spotify verbinden
+Die Anmeldung nutzt Authorization Code mit PKCE. Tokens bleiben im Schlüsselbund. Die Steuerung braucht Spotify Premium. Lyricar spielt selbst kein Audio ab.
+
+Songtexte
+Nach der Spotify-Anmeldung kommen die Texte zur Laufzeit von LRCLIB. Lyricar liefert keine kommerziellen Songtexte mit. Die Demo nutzt einen Song, der für diese App geschrieben wurde.
+
+Datenschutz
+Kein Lyricar-Konto, keine Analyse, kein Tracking. Siehe die Datenschutzerklärung.
+
+Lyricar ist unabhängig und steht in keiner Verbindung zu Spotify oder Apple. Spotify ist eine Marke der Spotify AB.

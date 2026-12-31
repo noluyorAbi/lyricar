@@ -1,4 +1,3 @@
-#if DEBUG
 import Foundation
 import Testing
 @testable import LyricsKit
@@ -28,5 +27,12 @@ import Testing
                                  artworkURL: nil, durationMs: 200_000)
         #expect(try await DemoSong.client().lyrics(for: other) == nil)
     }
+
+    @Test @MainActor func engineCanSwapToTheDemoClientAndBack() async throws {
+        let engine = LyricsEngine(lyricsSource: LRCLibClient())
+        engine.setLyricsSource(DemoSong.client())
+        let document = try #require(try await DemoSong.client().lyrics(for: DemoSong.track))
+        #expect(document.lines.contains { $0.text == "Amber on the dashboard" })
+        engine.setLyricsSource(LRCLibClient())
+    }
 }
-#endif

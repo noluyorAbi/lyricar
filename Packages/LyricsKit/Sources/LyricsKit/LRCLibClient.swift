@@ -4,7 +4,7 @@ import Foundation
 public struct LRCLibClient: Sendable {
     let session: URLSession
     let base = URL(string: "https://lrclib.net/api")!
-    static let userAgent = "Lyricar/0.1 (https://github.com/noluyorAbi/lyricar)"
+    static let userAgent = "Lyricar/1.0 (https://github.com/noluyorAbi/lyricar)"
 
     public init(session: URLSession = .shared) {
         self.session = session

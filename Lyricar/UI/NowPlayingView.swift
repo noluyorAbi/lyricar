@@ -76,8 +76,10 @@ struct NowPlayingView: View {
                         Button("Reset timing", systemImage: "arrow.uturn.backward") { engine.nudge(byMs: -engine.offsetMs) }
                     }
                 }
+                #if DEBUG
                 Toggle("Stay in sync in background", isOn: Binding(get: { model.backgroundSync }, set: { model.backgroundSync = $0 }))
-                Button("Disconnect Spotify", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                #endif
+                Button(model.isGuestDemo ? "Leave demo" : "Disconnect Spotify", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     Task { await model.signOut() }
                 }
             } label: {
@@ -128,6 +130,12 @@ struct NowPlayingView: View {
                     }
                 ))
                 LiveActivityButton(model: model)
+            }
+            if !model.isGuestDemo {
+                Text("Playback information from Spotify. Lyrics from LRCLIB.")
+                    .font(Theme.label(11))
+                    .foregroundStyle(Theme.faint)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.horizontal, 20)
