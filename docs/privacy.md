@@ -17,7 +17,7 @@ This policy describes what the app does with information. Lyricar has no backend
 When the user connects Spotify, Lyricar talks to:
 
 1. **Spotify** (`accounts.spotify.com` and `api.spotify.com`) to sign in with Authorization Code and PKCE, read the current playback state, and send play, pause, skip, and seek commands. Spotify receives the user's Spotify credentials during sign-in. Lyricar never sees the Spotify password.
-2. **LRCLIB** (`lrclib.net`) to look up lyrics. The request contains the track name, artist, album, and duration of the song Spotify reports. LRCLIB is a third-party service with its own policy.
+2. **LRCLIB** (`lrclib.net`) to look up lyrics, and only after the user turns lyrics on. The request contains the track name, artist, album, and duration of the song Spotify reports. LRCLIB is a third-party service with its own policy.
 
 Guest demo mode does not contact Spotify or LRCLIB. It plays an invented song stored in the app.
 

@@ -10,16 +10,18 @@ Demo / guest mode (no login required)
 Spotify login (optional for review)
 If you want the live path: Connect Spotify with a Spotify account that is added to the app's Spotify dashboard user list. Playback controls need Premium. Redirect URI: http://127.0.0.1:3000/spotify/callback
 
+On a live Spotify session, lyrics stay off until the reviewer taps Show lyrics. That lookup goes to LRCLIB, not Spotify. The lyrics canvas does not show Spotify artwork or the track title. Track information, artwork, and Open Spotify are on a separate Track sheet. Hide lyrics and Report lyrics are in the menu.
+
 No demo password is required because guest mode is built in.
 
 Background
 The store build does not use a silent-audio keep-alive. Live Activities update while the app can run; widgets schedule their own lyric timelines.
 
 CarPlay
-The store binary is signed without a CarPlay app entitlement unless Apple has granted one. CarPlay audio guidelines prohibit showing song lyrics on the CarPlay screen. Dashboard widgets and Live Activities can still appear on CarPlay without that entitlement.
+The store binary is signed without a CarPlay app entitlement unless Apple has granted one. CarPlay audio guidelines prohibit showing song lyrics on the CarPlay screen. The store build therefore keeps lyric lines off CarPlay and shows track and playback controls only. Dashboard widgets and Live Activities can still appear on CarPlay without that entitlement.
 
 Lyrics
-Guest mode uses original lyrics. After Spotify sign-in, lyrics are fetched at runtime from LRCLIB and are not bundled.
+Guest mode uses original lyrics. After Spotify sign-in, lyrics are fetched at runtime from LRCLIB only after the user opts in, and are not bundled. Lyricar does not claim a commercial lyrics license. Users can hide or report lyrics.
 
 Contact
 PLACEHOLDER_SUPPORT_EMAIL

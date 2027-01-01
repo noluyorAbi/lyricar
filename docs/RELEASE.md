@@ -104,8 +104,8 @@ Read `docs/appstore/carplay-request.txt` before requesting an entitlement. Apple
 
 ## 9. Known review risks
 
-- Spotify Developer Policy III.5 restricts integrating song lyrics from another service with Spotify content. Guest mode avoids Spotify content. The live path still combines Spotify metadata with LRCLIB lyrics. Be ready to explain or to separate those views if Spotify or App Review objects.
-- Lyrics copyright: LRCLIB is community data. Apple guideline 5.2 can require proof of rights. Guest demo and screenshots use original lyrics only.
+- Spotify Developer Policy III.5 restricts integrating song lyrics from another service with Spotify content. Guest mode avoids Spotify content. Live lyrics now require an opt-in, and the lyrics canvas is separated from the Track sheet. That reduces mixing. It does not rewrite III.5.
+- Lyrics copyright: LRCLIB is community data. Apple guideline 5.2 can require proof of rights. Guest demo and screenshots use original lyrics only. Live lyrics stay off until the user opts in, and can be hidden or reported.
 - Silent-audio keep-alive is disabled in Release. Lock Screen lyrics can pause after iOS suspends the app.
 - Guideline 4.2: guest demo plus Live Activities and widgets are the minimum-functionality case. Keep the demo working in the submitted build.
 - Guideline 5.1: privacy policy URL must work on the day of review.

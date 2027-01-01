@@ -16,7 +16,7 @@ Spotify verbinden
 Die Anmeldung nutzt Authorization Code mit PKCE. Tokens bleiben im Schlüsselbund. Die Steuerung braucht Spotify Premium. Lyricar spielt selbst kein Audio ab.
 
 Songtexte
-Nach der Spotify-Anmeldung kommen die Texte zur Laufzeit von LRCLIB. Lyricar liefert keine kommerziellen Songtexte mit. Die Demo nutzt einen Song, der für diese App geschrieben wurde.
+Nach der Spotify-Anmeldung bleiben die Texte aus, bis du sie einschaltest. Dann sucht Lyricar sie zur Laufzeit bei LRCLIB. Lyricar liefert keine kommerziellen Songtexte mit. Die Demo nutzt einen Song, der für diese App geschrieben wurde. Du kannst Texte ausblenden oder melden.
 
 Datenschutz
 Kein Lyricar-Konto, keine Analyse, kein Tracking. Siehe die Datenschutzerklärung.

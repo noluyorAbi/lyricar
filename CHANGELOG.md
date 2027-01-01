@@ -31,6 +31,9 @@ and this project adheres to
   App Review and first launch can use it. Release builds play that song for the demo.
 - Store compliance: privacy manifests, export-compliance flag, launch screen color,
   marketing icon without alpha, App Store metadata, and `docs/RELEASE.md`.
+- Live Spotify lyrics stay off until the user opts in. The lyrics canvas is
+  separated from Spotify track information. Users can hide or report lyrics.
+- Store CarPlay scenes no longer show lyric lines.
 
 ### Changed
 

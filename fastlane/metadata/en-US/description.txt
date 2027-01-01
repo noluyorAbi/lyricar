@@ -16,7 +16,7 @@ Connect Spotify
 Sign-in uses Spotify Authorization Code with PKCE. Tokens stay in the Keychain. Playback controls need Spotify Premium. Lyricar does not play audio itself.
 
 Lyrics
-After you connect Spotify, lyrics are fetched at runtime from LRCLIB. Lyricar does not bundle commercial song lyrics. Guest demo uses a song written for this app.
+After you connect Spotify, lyrics stay off until you turn them on. Lyricar then looks them up at runtime from LRCLIB. Lyricar does not bundle commercial song lyrics. Guest demo uses a song written for this app. You can hide or report lyrics.
 
 Privacy
 No Lyricar account, no analytics, no tracking. See the privacy policy.

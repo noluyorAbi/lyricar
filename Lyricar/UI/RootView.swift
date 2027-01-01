@@ -6,7 +6,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if Theme.style.usesCoverBackdrop {
+            if Theme.style.usesCoverBackdrop && model.isGuestDemo {
                 CoverBackdrop(url: model.engine.track?.artworkURL)
             } else {
                 Theme.stage.ignoresSafeArea()
@@ -26,6 +26,14 @@ struct RootView: View {
             StylePicker(model: model)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $model.showTrackSheet) {
+            TrackInfoSheet(model: model)
+        }
+        .alert("Lyrics source", isPresented: $model.showLyricsNotice) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("These lyrics come from LRCLIB, not from Spotify. They belong to their rights holders. You can hide or report them from the menu.")
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             model.setPhoneActive(phase == .active)

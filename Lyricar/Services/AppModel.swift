@@ -30,6 +30,18 @@ final class AppModel {
         }
     }
 
+    /// Live Spotify lyrics stay off in Release until the user opts in. Guest demo
+    /// always shows the invented song. Debug keeps lyrics on for development.
+    var lyricsEnabled = AppModel.storedLyricsEnabled {
+        didSet {
+            UserDefaults.standard.set(lyricsEnabled, forKey: Self.lyricsEnabledKey)
+            applyLyricsVisibility()
+        }
+    }
+    var showTrackSheet = false
+    var showLyricsNotice = false
+    private(set) var hiddenLyricTrackIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "hiddenLyricTrackIDs") ?? [])
+
     /// Keep polling in the background while music plays, so the Live Activity and
     /// widgets follow pauses, seeks and skips. On by default: sync is the product.
     var backgroundSync = UserDefaults.standard.object(forKey: "backgroundSync") as? Bool ?? true {
@@ -180,6 +192,7 @@ final class AppModel {
 
         engine.observe { [weak self] change in
             if change == .playState || change == .track { self?.updateLiveness() }
+            if change == .track { self?.applyLyricsVisibility() }
         }
         // One diagnostic line per poll result (line changes are too frequent to matter).
         engine.onPoll = { [weak self] summary in
@@ -209,6 +222,7 @@ final class AppModel {
         StyleGallery.runIfRequested()
         if arguments.contains("-LyricarKeepAliveStress") { keepAlive.stress(cycles: 200) }
         #endif
+        applyLyricsVisibility()
         restoreTask = Task { await restore() }
     }
 
@@ -257,6 +271,7 @@ final class AppModel {
         DemoSource.persistGuest(false)
         isGuestDemo = false
         engine.setLyricsSource(LRCLibClient())
+        applyLyricsVisibility()
         engine.connect(SpotifyClient(tokens: tokens))
         isConnected = true
         connectionNote = note
@@ -268,11 +283,46 @@ final class AppModel {
         DemoSource.persistGuest(true)
         isGuestDemo = true
         engine.setLyricsSource(DemoSong.client())
+        engine.lyricsEnabled = true
         engine.connect(DemoSource())
         isConnected = true
         connectionNote = "Guest demo, invented song"
         needsReconnectForControls = false
         updateLiveness()
+    }
+
+    func enableLyrics() {
+        lyricsEnabled = true
+        showLyricsNotice = true
+        applyLyricsVisibility()
+    }
+
+    func hideLyricsForCurrentTrack() {
+        guard let id = engine.track?.id else { return }
+        hiddenLyricTrackIDs.insert(id)
+        UserDefaults.standard.set(Array(hiddenLyricTrackIDs), forKey: "hiddenLyricTrackIDs")
+        applyLyricsVisibility()
+    }
+
+    func applyLyricsVisibility() {
+        if isGuestDemo {
+            engine.lyricsEnabled = true
+            return
+        }
+        let hidden = engine.track.map { hiddenLyricTrackIDs.contains($0.id) } ?? false
+        engine.lyricsEnabled = lyricsEnabled && !hidden
+        widgets.publish(force: true)
+        liveActivity.refresh()
+    }
+
+    private static let lyricsEnabledKey = "lyricsEnabled"
+    private static var storedLyricsEnabled: Bool {
+        if let stored = UserDefaults.standard.object(forKey: lyricsEnabledKey) as? Bool { return stored }
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
     }
 
     func signOut() async {
