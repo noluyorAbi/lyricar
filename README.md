@@ -229,7 +229,7 @@ Lyricar talks to two services: the Spotify Web API (with your token, stored in t
 
 ## FAQ
 
-**Why is it not on the App Store?** Spotify's Development Mode caps an app at 5 users, extended access needs a registered business with a large user base, and App Review rejects the silent-audio keep-alive that keeps the lock-screen lyrics moving. Building it yourself avoids all three.
+**Why was it not on the App Store?** Spotify Personal tier caps an app at 5 users, Business tier needs a registered business, and App Review rejects the silent-audio keep-alive. Store builds now include a guest demo and turn the keep-alive off. See `docs/RELEASE.md` for the remaining enrollment, Spotify Business, lyrics, and CarPlay steps.
 
 **Does it work with Apple Music?** Not yet. The engine takes any source that reports a track and a playback position; `MusicKit` support would be a welcome pull request.
 

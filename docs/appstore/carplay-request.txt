@@ -1,0 +1,26 @@
+CarPlay entitlement request
+Submit only after paid Apple Developer Program enrollment, as Account Holder:
+https://developer.apple.com/contact/carplay
+
+Honest assessment
+A lyrics companion does not match a supported CarPlay category well.
+- Audio (com.apple.developer.carplay-audio) is the closest category because the app accompanies music playback and offers playback controls. Apple's CarPlay Developer Guide says: "Never show song lyrics on the CarPlay screen." Lyricar's CarPlay templates show lyrics. Apple is likely to refuse this request, and App Review can reject a CarPlay lyrics UI even if an entitlement were granted.
+- Driving Task is for tasks people need while driving. Reading lyrics is not such a task.
+- No other category fits.
+
+Recommendation
+Ship the iPhone app, widgets, and Live Activities first. Those already appear on the CarPlay dashboard without a CarPlay app entitlement. Keep device signing on Lyricar/Lyricar-Device.entitlements until Apple grants a category. Do not enable --carplay unless the grant exists.
+
+If you still submit a request, use this text.
+
+App type: Audio
+
+Tell us about your app:
+Lyricar is a music companion for iPhone. After the user connects Spotify, it follows the current track through the Spotify Web API and shows line-synced lyrics on the phone, Lock Screen, widgets, and Live Activities. The app does not play audio itself. Playback stays in Spotify.
+
+Specific CarPlay features:
+On CarPlay we want a glanceable view of the current line and simple playback controls (previous, play or pause, next) so a passenger or a parked driver can follow the song without using the iPhone. We understand CarPlay audio apps must not distract the driver. If Apple requires that lyrics stay off the CarPlay screen, we will limit CarPlay to track title, artist, and playback controls, and keep lyrics on the iPhone, widgets, and Live Activities.
+
+Organization: Alperen Adatepe
+Bundle ID: dev.adatepe.lyricar
+Contact: PLACEHOLDER_SUPPORT_EMAIL

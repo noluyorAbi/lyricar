@@ -1,0 +1,24 @@
+Lyricar shows line-synced lyrics for whatever is playing on your Spotify account.
+
+Spotify keeps lyrics inside its own app. Lyricar follows playback through the Spotify Web API, looks up timed lyrics, and puts the current line on the iPhone, the Lock Screen, the Dynamic Island, Home Screen widgets, and Live Activities.
+
+What you can do
+- Read lyrics in Karaoke, Focus, or Verse
+- Pick from fourteen styles
+- Jump to a line, or nudge timing if a file runs early or late
+- Control playback when Spotify Premium allows it
+- Keep a Live Activity on the Lock Screen while the app is in front or recently used
+
+Try the demo
+Tap Try the demo on the first screen. It plays an invented song with original lyrics, offline, with no Spotify login.
+
+Connect Spotify
+Sign-in uses Spotify Authorization Code with PKCE. Tokens stay in the Keychain. Playback controls need Spotify Premium. Lyricar does not play audio itself.
+
+Lyrics
+After you connect Spotify, lyrics stay off until you turn them on. Lyricar then looks them up at runtime from LRCLIB. Lyricar does not bundle commercial song lyrics. Guest demo uses a song written for this app. You can hide or report lyrics.
+
+Privacy
+No Lyricar account, no analytics, no tracking. See the privacy policy.
+
+Lyricar is independent and is not affiliated with Spotify or Apple. Spotify is a trademark of Spotify AB.

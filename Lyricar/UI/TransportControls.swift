@@ -58,7 +58,7 @@ struct OpenInSpotifyButton: View {
     let track: SpotifyTrack?
 
     var body: some View {
-        if let track {
+        if let track, !track.id.hasPrefix("demo-") {
             Button {
                 SpotifyLink.open(track)
             } label: {

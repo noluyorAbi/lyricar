@@ -15,8 +15,8 @@ import os
 /// A restart that fails is retried by the watchdog, and while the engine is down in the
 /// background a background task holds the process up so the retry can happen at all.
 ///
-/// Fine for a personal sideloaded build; App Review rejects silent-audio keep-alives,
-/// so a store build would need ActivityKit push updates from a server instead.
+/// Fine for a personal sideloaded Debug build. Release and TestFlight builds never
+/// start this keep-alive: App Review rejects silent audio under guideline 2.5.4.
 @MainActor
 final class BackgroundKeepAlive {
     private var engine = AVAudioEngine()
@@ -39,7 +39,8 @@ final class BackgroundKeepAlive {
                 let info = note.userInfo ?? [:]
                 let type = (info[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init(rawValue:))
                 let reason = info[AVAudioSessionInterruptionReasonKey] as? UInt
-                let wasSuspended = info[AVAudioSessionInterruptionWasSuspendedKey] as? Bool ?? false
+                // WasSuspendedKey is deprecated; a non-default reason after suspend is the replacement signal.
+                let wasSuspended = reason.map { $0 != AVAudioSession.InterruptionReason.default.rawValue } ?? false
                 let shouldResume = (info[AVAudioSessionInterruptionOptionKey] as? UInt)
                     .map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
                 MainActor.assumeIsolated {

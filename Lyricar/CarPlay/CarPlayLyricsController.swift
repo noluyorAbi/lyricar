@@ -87,11 +87,14 @@ final class CarPlayLyricsController {
             karaoke.updateSections([])
             return
         }
+        #if !DEBUG
+        karaoke.updateSections([CPListSection(items: [carPlayLyricsStayOnPhone()], header: track.name, sectionIndexTitle: nil)])
+        return
+        #else
         guard let document = engine.document, !document.lines.isEmpty else {
             karaoke.updateSections([CPListSection(items: [statusItem()], header: track.name, sectionIndexTitle: nil)])
             return
         }
-
         let limit = Int(CPListTemplate.maximumItemCount)
         let lines: ArraySlice<LyricLine>
         if document.syncType == .lineSynced {
@@ -116,6 +119,7 @@ final class CarPlayLyricsController {
         }
         let header = document.syncType == .lineSynced ? track.name : "\(track.name) (not synced)"
         karaoke.updateSections([CPListSection(items: items, header: header, sectionIndexTitle: nil)])
+        #endif
     }
 
     // MARK: Focus
@@ -125,11 +129,14 @@ final class CarPlayLyricsController {
             focus.updateSections([])
             return
         }
+        #if !DEBUG
+        focus.updateSections([CPListSection(items: [carPlayLyricsStayOnPhone()], header: track.artistLine, sectionIndexTitle: nil)])
+        return
+        #else
         guard let document = engine.document, document.syncType == .lineSynced else {
             focus.updateSections([CPListSection(items: [statusItem()], header: track.artistLine, sectionIndexTitle: nil)])
             return
         }
-
         let now = CPListItem(
             text: engine.currentLine?.displayText ?? "\u{266A}",
             detailText: engine.nextLine.map { "Next: \($0.displayText)" }
@@ -154,6 +161,7 @@ final class CarPlayLyricsController {
             sections.append(CPListSection(items: later, header: "Later", sectionIndexTitle: nil))
         }
         focus.updateSections(sections)
+        #endif
     }
 
     // MARK: Stage
@@ -176,7 +184,11 @@ final class CarPlayLyricsController {
         sections.append(CPListSection(items: [picker], header: "Choose a style", sectionIndexTitle: nil))
 
         if let track = engine.track {
+            #if !DEBUG
+            let current = "Lyrics stay on iPhone"
+            #else
             let current = engine.document?.syncType == .lineSynced ? (engine.currentLine?.displayText ?? "\u{266A}") : statusText()
+            #endif
             let card = renderCard(LyricCardFace(theme: theme, trackName: track.name, current: current,
                                                 next: engine.nextLine?.displayText),
                                   size: CPListImageRowItemCardElement.maximumImageSize)
@@ -295,6 +307,10 @@ final class CarPlayLyricsController {
         case .noLyrics: return "No lyrics for this one"
         default: return "Lyrics not synced"
         }
+    }
+
+    private func carPlayLyricsStayOnPhone() -> CPListItem {
+        CPListItem(text: "Lyrics stay on iPhone", detailText: "CarPlay shows track and controls only")
     }
 
     private func statusItem() -> CPListItem {

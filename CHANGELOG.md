@@ -27,6 +27,20 @@ and this project adheres to
 
 ### Added
 
+- Guest demo on the connect screen: an invented song, offline, no Spotify login.
+  App Review and first launch can use it. Release builds play that song for the demo.
+- Store compliance: privacy manifests, export-compliance flag, launch screen color,
+  marketing icon without alpha, App Store metadata, and `docs/RELEASE.md`.
+- Live Spotify lyrics stay off until the user opts in. The lyrics canvas is
+  separated from Spotify track information. Users can hide or report lyrics.
+- Store CarPlay scenes no longer show lyric lines.
+
+### Changed
+
+- Release and TestFlight builds no longer play silent audio to stay alive in the
+  background. Debug personal builds still can. Lock Screen lyrics in a store build
+  pause after iOS suspends the app.
+- Version is 1.0.0 (build 1) for the first store submission.
 - Six new styles: Aurora (the playing cover blurred behind the lyrics), Stage (a
   karaoke bar with the sung part filling in neon), Amber, Paper, Sunset and
   Glacier. There are now fourteen, on the phone, widgets, the Live Activity and

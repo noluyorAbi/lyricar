@@ -37,29 +37,50 @@ struct NowPlayingView: View {
 
     // MARK: Header
 
+    /// Live Spotify lyrics stay on their own canvas. Track title and artwork move to
+    /// the Track sheet so Spotify content is not mixed with LRCLIB lyrics.
+    private var separatesSpotifyFromLyrics: Bool {
+        !model.isGuestDemo && model.lyricsEnabled && engine.document != nil
+    }
+
     private var header: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: engine.track?.artworkURL) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                Theme.raised
-            }
-            .frame(width: 44, height: 44)
-            .clipShape(.rect(cornerRadius: 10))
+            if separatesSpotifyFromLyrics {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Lyrics")
+                        .font(Theme.label(17))
+                        .foregroundStyle(Theme.ink)
+                    Text("From LRCLIB, not Spotify")
+                        .font(Theme.label(14))
+                        .foregroundStyle(Theme.dim)
+                }
+                Spacer()
+                Button("Track") { model.showTrackSheet = true }
+                    .font(Theme.label(15))
+                    .foregroundStyle(Theme.accent)
+            } else {
+                AsyncImage(url: engine.track?.artworkURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Theme.raised
+                }
+                .frame(width: 44, height: 44)
+                .clipShape(.rect(cornerRadius: 8))
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(engine.track?.name ?? "Lyricar")
-                    .font(Theme.label(17))
-                    .foregroundStyle(Theme.ink)
-                    .contentTransition(.interpolate)
-                Text(engine.track?.artistLine ?? (model.connectionNote ?? "Connected to Spotify"))
-                    .font(Theme.label(14))
-                    .foregroundStyle(Theme.dim)
-                    .contentTransition(.interpolate)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(engine.track?.name ?? "Lyricar")
+                        .font(Theme.label(17))
+                        .foregroundStyle(Theme.ink)
+                        .contentTransition(.interpolate)
+                    Text(engine.track?.artistLine ?? (model.connectionNote ?? "Connected to Spotify"))
+                        .font(Theme.label(14))
+                        .foregroundStyle(Theme.dim)
+                        .contentTransition(.interpolate)
+                }
+                .lineLimit(1)
+                Spacer()
+                OpenInSpotifyButton(track: engine.track)
             }
-            .lineLimit(1)
-            Spacer()
-            OpenInSpotifyButton(track: engine.track)
             Menu {
                 Picker("Style", systemImage: "paintpalette", selection: Binding(get: { model.theme }, set: { model.theme = $0 })) {
                     ForEach(LyricTheme.allCases) { theme in
@@ -76,8 +97,20 @@ struct NowPlayingView: View {
                         Button("Reset timing", systemImage: "arrow.uturn.backward") { engine.nudge(byMs: -engine.offsetMs) }
                     }
                 }
+                #if DEBUG
                 Toggle("Stay in sync in background", isOn: Binding(get: { model.backgroundSync }, set: { model.backgroundSync = $0 }))
-                Button("Disconnect Spotify", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                #endif
+                if !model.isGuestDemo {
+                    if model.lyricsEnabled {
+                        Button("Hide lyrics", systemImage: "eye.slash") { model.lyricsEnabled = false }
+                        Button("Hide lyrics for this song", systemImage: "nosign") { model.hideLyricsForCurrentTrack() }
+                        Button("Report lyrics", systemImage: "exclamationmark.bubble") { model.hideLyricsForCurrentTrack() }
+                    } else {
+                        Button("Show lyrics", systemImage: "text.quote") { model.enableLyrics() }
+                    }
+                    Button("Track information", systemImage: "music.note") { model.showTrackSheet = true }
+                }
+                Button(model.isGuestDemo ? "Leave demo" : "Disconnect Spotify", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     Task { await model.signOut() }
                 }
             } label: {
@@ -97,6 +130,23 @@ struct NowPlayingView: View {
     private var content: some View {
         if engine.track == nil {
             EmptyStage(status: engine.status)
+        } else if !model.isGuestDemo && !engine.lyricsEnabled {
+            VStack(spacing: 16) {
+                Text("Lyrics are off")
+                    .font(Theme.lyric(28))
+                    .foregroundStyle(Theme.ink)
+                Text("Turn lyrics on to look up this song on LRCLIB. Lyrics are not provided by Spotify.")
+                    .font(Theme.label(15))
+                    .foregroundStyle(Theme.dim)
+                    .multilineTextAlignment(.center)
+                Button("Show lyrics") { model.enableLyrics() }
+                    .font(Theme.label(17))
+                    .foregroundStyle(Theme.stage)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 12)
+                    .background(Theme.accent, in: .capsule)
+            }
+            .padding(.horizontal, 28)
         } else if let document = engine.document, !document.lines.isEmpty {
             switch mode {
             case .karaoke:
@@ -129,6 +179,7 @@ struct NowPlayingView: View {
                 ))
                 LiveActivityButton(model: model)
             }
+            LyricsSourceBar(model: model)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)

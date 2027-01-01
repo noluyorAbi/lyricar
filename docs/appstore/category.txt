@@ -1,0 +1,4 @@
+Primary: Music
+Secondary: Entertainment
+
+Music is the closest match: the app is a companion to music playback and lyrics. It does not stream audio.

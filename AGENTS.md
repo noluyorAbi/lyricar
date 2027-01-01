@@ -34,15 +34,18 @@ xcodebuild -project Lyricar.xcodeproj -scheme Lyricar \
 CI (`.github/workflows/ci.yml`) runs the first two on every push and pull request. The UI tours
 and the device diagnostics are manual.
 
-Launch arguments for Debug builds (the app reads them inside `#if DEBUG`, so Release ignores
-them):
+Launch arguments:
 
-- `-LyricarDemo`: a fake playback clock instead of Spotify; lyrics come from LRCLIB.
+- `-LyricarDemo`: a fake playback clock instead of Spotify. Release always plays the invented
+  demo song. Debug uses LRCLIB unless `-LyricarDemoSong` is also set.
 - `-LyricarDemoSong`: with `-LyricarDemo`, an invented song with lyrics written for this
   project, served offline (`DemoSong` in LyricsKit). Use it for every screenshot or video that
   gets published. `-LyricarDemoStart <seconds>` sets where the song starts.
 - `-LyricarTheme <raw value>` forces a style; the raw values are the `LyricTheme` cases in
   `Shared/LyricTheme.swift`.
+
+Debug-only launch arguments (Release ignores them):
+
 - `-LyricarStylePicker` opens the style sheet at launch.
 - `-LyricarLiveActivity` starts the Live Activity at launch, `-LyricarRenderGallery` renders
   every style and widget size to `Documents/gallery`.

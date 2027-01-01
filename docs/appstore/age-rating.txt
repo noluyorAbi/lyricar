@@ -1,0 +1,25 @@
+Age rating questionnaire (answer in App Store Connect)
+
+Cartoon or Fantasy Violence: None
+Realistic Violence: None
+Prolonged Graphic or Sadistic Realistic Violence: None
+Profanity or Crude Humor: Infrequent/Mild
+  Reason: after Spotify sign-in the app displays lyrics of whatever the user is playing, which can include mild language. Guest demo lyrics are clean.
+Horror/Fear Themes: None
+Mature/Suggestive Themes: Infrequent/Mild
+  Reason: third-party song lyrics may include suggestive themes. Guest demo does not.
+Alcohol, Tobacco, or Drug Use or References: Infrequent/Mild
+  Reason: possible in third-party lyrics.
+Medical/Treatment Information: None
+Health or Wellness Topics: None
+Sexual Content or Nudity: None
+Graphic Sexual Content and Nudity: None
+Guns or Other Weapons: None
+Simulated Gambling: None
+Contests: None
+Unrestricted Web Access: No
+Gambling and Contests: No
+Made for Kids: No
+Age Assurance: No
+
+Expected rating: 12+ (confirm in App Store Connect after the questionnaire).

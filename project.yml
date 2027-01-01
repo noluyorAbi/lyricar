@@ -12,7 +12,7 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -40,10 +40,14 @@ targets:
       path: Lyricar/Info.plist
       properties:
         CFBundleDisplayName: Lyricar
-        UILaunchScreen: {}
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
         LSApplicationQueriesSchemes: [spotify]
+        ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [BarlowCondensed-ExtraBoldItalic.ttf, BarlowCondensed-BoldItalic.ttf, BarlowCondensed-SemiBold.ttf, Barlow-Light.ttf, Barlow-Regular.ttf, Barlow-Medium.ttf, Barlow-SemiBold.ttf]
         SpotifyClientID: $(SPOTIFY_CLIENT_ID)
         LyricarAppGroup: group.$(LYRICAR_BUNDLE_PREFIX).lyricar
@@ -64,6 +68,11 @@ targets:
         "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": $(LYRICAR_DEVICE_ENTITLEMENTS)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          INFOPLIST_FILE: Lyricar/Info.plist
+        Release:
+          INFOPLIST_FILE: Lyricar/Info-Release.plist
   LyricarWidgets:
     type: app-extension
     platform: iOS
@@ -83,6 +92,8 @@ targets:
       path: LyricarWidgets/Info.plist
       properties:
         CFBundleDisplayName: Lyricar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIAppFonts: [BarlowCondensed-ExtraBoldItalic.ttf, BarlowCondensed-BoldItalic.ttf, BarlowCondensed-SemiBold.ttf, Barlow-Light.ttf, Barlow-Regular.ttf, Barlow-Medium.ttf, Barlow-SemiBold.ttf]
         LyricarAppGroup: group.$(LYRICAR_BUNDLE_PREFIX).lyricar
         NSExtension:

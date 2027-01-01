@@ -1,0 +1,1 @@
+First App Store version. Guest demo with an invented song, Spotify connect, synced lyrics, Lock Screen Live Activity, and widgets.

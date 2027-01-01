@@ -30,7 +30,7 @@ public final class LyricsEngine {
     public private(set) var status: Status = .idle
 
     @ObservationIgnored private var spotify: NowPlayingSource?
-    @ObservationIgnored private let lyricsSource: LRCLibClient
+    @ObservationIgnored private var lyricsSource: LRCLibClient
     @ObservationIgnored private var clock = PlaybackClock()
     @ObservationIgnored private var cache: [String: LyricsDocument?] = [:]
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -45,6 +45,22 @@ public final class LyricsEngine {
     /// Set by the app: true while a screen shows lyrics (phone in front, CarPlay
     /// connected, Live Activity on). Line changes are then tracked at 10 Hz.
     public var isForeground = true
+
+    /// When false, the engine still follows playback but does not look up or keep lyrics.
+    /// Store builds leave this off for a live Spotify session until the user opts in.
+    public var lyricsEnabled = true {
+        didSet {
+            guard lyricsEnabled != oldValue else { return }
+            if lyricsEnabled {
+                if let track { loadLyrics(for: track) }
+            } else {
+                document = nil
+                currentIndex = nil
+                if track != nil { set(.ready) }
+                notify(.lyrics)
+            }
+        }
+    }
 
     /// Set by the app: true while someone can act on the lyrics (phone in front, CarPlay).
     /// A Live Activity alone does not count: on a locked phone the clock carries the
@@ -76,6 +92,13 @@ public final class LyricsEngine {
     public init(lyricsSource: LRCLibClient = LRCLibClient(), offsets: UserDefaults = .standard) {
         self.lyricsSource = lyricsSource
         self.offsets = offsets
+    }
+
+    /// Guest demo swaps in an offline client; Spotify sign-in restores the network client.
+    public func setLyricsSource(_ source: LRCLibClient) {
+        lyricsSource = source
+        cache.removeAll()
+        document = nil
     }
 
     // MARK: Playback control
@@ -277,7 +300,7 @@ public final class LyricsEngine {
             trackName: track.name,
             artist: track.artistLine,
             provider: document?.provider ?? "LRCLIB",
-            document: document,
+            document: lyricsEnabled ? document : nil,
             isPlaying: isPlaying,
             durationMs: track.durationMs,
             trackStartDate: trackStartDate() ?? now,
@@ -384,6 +407,8 @@ public final class LyricsEngine {
             // A poll answered again after a rejected token: same track, so nothing above
             // reset the status, and the phone would keep saying "signed out".
             if let cached = cache[now.track.id] { setDocument(cached, for: now.track.id) } else { loadLyrics(for: now.track) }
+        } else if lyricsEnabled, document == nil, status != .loadingLyrics {
+            loadLyrics(for: now.track)
         }
         if isPlaying != now.sample.isPlaying {
             isPlaying = now.sample.isPlaying
@@ -399,6 +424,12 @@ public final class LyricsEngine {
     static let lyricsRetryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(10)]
 
     private func loadLyrics(for track: SpotifyTrack, attempt: Int = 0) {
+        guard lyricsEnabled else {
+            document = nil
+            currentIndex = nil
+            set(.ready)
+            return
+        }
         if let cached = cache[track.id] {
             setDocument(cached, for: track.id)
             return

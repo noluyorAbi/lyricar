@@ -1,9 +1,9 @@
-#if DEBUG
 import Foundation
 
-/// An invented song for screenshots and recordings (`-LyricarDemoSong` in the app).
+/// An invented song for screenshots, recordings and the in-app guest demo.
 /// Title, artist and every line were written for this project, so media made with it
-/// carries no third-party lyrics. Debug builds only: release builds bundle no lyrics.
+/// carries no third-party lyrics. Release builds use it only for guest mode; they still
+/// fetch real lyrics from LRCLIB after Spotify sign-in.
 public enum DemoSong {
     public static let track = SpotifyTrack(
         id: "demo-amber-on-the-dashboard",
@@ -82,4 +82,3 @@ final class DemoSongProtocol: URLProtocol, @unchecked Sendable {
         client?.urlProtocolDidFinishLoading(self)
     }
 }
-#endif

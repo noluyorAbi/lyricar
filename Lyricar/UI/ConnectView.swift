@@ -45,12 +45,32 @@ struct ConnectView: View {
             .buttonStyle(PressableStyle())
             .disabled(isWorking || model.auth == nil)
 
+            Button(action: { model.startGuestDemo() }) {
+                Text("Try the demo")
+                    .font(Theme.label(18))
+                    .foregroundStyle(Theme.ink)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(Theme.raised, in: .capsule)
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(isWorking)
+            .padding(.top, 12)
+            .accessibilityHint("Plays an invented song with original lyrics, no Spotify account needed.")
+
+            Text("The demo uses a song written for Lyricar. Connect Spotify to follow what you are playing.")
+                .font(Theme.label(13))
+                .foregroundStyle(Theme.dim)
+                .padding(.top, 12)
+
+            #if DEBUG
             if model.auth == nil {
                 Text("SPOTIFY_CLIENT_ID is missing from this build. Run scripts/setup.sh.")
                     .font(Theme.label(13))
                     .foregroundStyle(Theme.dim)
                     .padding(.top, 12)
             }
+            #endif
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 24)

@@ -1,0 +1,2 @@
+PLACEHOLDER_PRIVACY_URL
+https://lyricar.adatepe.dev/privacy
